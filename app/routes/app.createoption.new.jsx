@@ -221,7 +221,6 @@
 // **********************************************************
 // NEW CODE BELOW - Version 2
 // **********************************************************
-
 import prisma from "../db.server.js";
 import { authenticate } from "../shopify.server.js";
 
@@ -239,6 +238,7 @@ import {
   InlineStack,
   Thumbnail,
   Badge,
+  Select,
 } from "@shopify/polaris";
 
 import {
@@ -287,16 +287,26 @@ export async function action({ request }) {
   const shop = session.shop;
 
   const formData = await request.formData();
+
   const name = formData.get("name")?.trim();
+  const type = formData.get("type");
   const required = formData.get("required") === "true";
 
   const productIds = JSON.parse(formData.get("productIds") || "[]").map(
     (id) => id.replace("gid://shopify/Product/", "")
   );
 
+  /* 🔒 Validation */
   if (!name || productIds.length === 0) {
     return Response.json(
       { error: "Option name and at least one product are required." },
+      { status: 400 }
+    );
+  }
+
+  if (!["text", "number", "file"].includes(type)) {
+    return Response.json(
+      { error: "Invalid option type." },
       { status: 400 }
     );
   }
@@ -314,7 +324,12 @@ export async function action({ request }) {
 
   await prisma.$transaction(async (tx) => {
     const option = await tx.option.create({
-      data: { shop, name, type: "text", required },
+      data: {
+        shop,
+        name,
+        type,      // ✅ dynamic now
+        required,
+      },
     });
 
     await tx.productOption.createMany({
@@ -339,6 +354,7 @@ export default function CreateOption() {
   const navigation = useNavigation();
 
   const [name, setName] = useState("");
+  const [type, setType] = useState("text"); // ✅ NEW
   const [required, setRequired] = useState(false);
   const [selectedIds, setSelectedIds] = useState([]);
 
@@ -366,7 +382,7 @@ export default function CreateOption() {
     page * PAGE_SIZE
   );
 
-  /* ✅ Toggle selection */
+  /* ✅ Toggle product selection */
   const toggleProduct = (id) => {
     setSelectedIds((prev) =>
       prev.includes(id)
@@ -378,7 +394,7 @@ export default function CreateOption() {
   return (
     <AppProvider i18n={enTranslations}>
       <Page
-        title="Create text option"
+        title="Create option"
         subtitle="Add a custom input field to selected products."
       >
         {toastActive && actionData?.error && (
@@ -401,6 +417,18 @@ export default function CreateOption() {
                 requiredIndicator
               />
 
+              {/* ✅ INPUT TYPE */}
+              <Select
+                label="Input type"
+                options={[
+                  { label: "Text", value: "text" },
+                  { label: "Number", value: "number" },
+                  { label: "File upload", value: "file" },
+                ]}
+                value={type}
+                onChange={setType}
+              />
+
               <Checkbox
                 label="Customer must fill this option"
                 checked={required}
@@ -418,7 +446,7 @@ export default function CreateOption() {
                 placeholder="Search by product name"
               />
 
-              {/* 📦 Product Picker Table */}
+              {/* 📦 Product Picker */}
               <LegacyCard title="Select products" sectioned>
                 <IndexTable
                   resourceName={{ singular: "product", plural: "products" }}
@@ -436,7 +464,6 @@ export default function CreateOption() {
                       key={product.id}
                       position={index}
                     >
-                      {/* Checkbox */}
                       <IndexTable.Cell>
                         <Checkbox
                           checked={selectedIds.includes(product.id)}
@@ -444,9 +471,8 @@ export default function CreateOption() {
                         />
                       </IndexTable.Cell>
 
-                      {/* Product info */}
                       <IndexTable.Cell>
-                        <InlineStack gap="200" align="start">
+                        <InlineStack gap="200">
                           <Thumbnail
                             source={
                               product.featuredImage?.url ||
@@ -458,7 +484,6 @@ export default function CreateOption() {
                         </InlineStack>
                       </IndexTable.Cell>
 
-                      {/* Status */}
                       <IndexTable.Cell>
                         <Badge
                           tone={
@@ -480,7 +505,6 @@ export default function CreateOption() {
                   <Text tone="subdued">No products found.</Text>
                 )}
 
-                {/* 📄 Pagination */}
                 {totalPages > 1 && (
                   <InlineStack align="space-between" gap="200">
                     <Button
@@ -505,6 +529,7 @@ export default function CreateOption() {
               </LegacyCard>
 
               {/* Hidden fields */}
+              <input type="hidden" name="type" value={type} />
               <input
                 type="hidden"
                 name="required"
