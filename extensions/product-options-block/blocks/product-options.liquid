@@ -1,26 +1,10 @@
 {% if product %}
-  <!-- Load CSS -->
-  <link
-    href="{{ 'product-options.css' | asset_url }}"
-    rel="stylesheet"
-  >
+  {{ 'product-options.css' | asset_url | stylesheet_tag }}
 
-  <!-- App container -->
-  <div
-    id="product-options-app"
-    data-product-id="{{ product.id }}"
-  ></div>
+  <div id="product-options-app" data-product-id="{{ product.id }}"></div>
 
-  <!-- Load JS -->
-  <script
-    src="{{ 'product-options.js' | asset_url }}"
-    defer
-  ></script>
-  <script>
-  console.log("page is loading Right...")
-  </script>
+  <script src="{{ 'product-options.js' | asset_url }}" defer="defer"></script>
 {% endif %}
-
 {% schema %}
 {
   "name": "Product Options (App)",

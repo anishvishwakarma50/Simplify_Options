@@ -34,22 +34,99 @@ model Session {
 }
 
 model Option {
+  id          String   @id @default(cuid())
+  shop        String
+  name        String
+  type        String        // kept for backward compatibility
+  required    Boolean       @default(false)
+
+  optionTypeId String?
+  config       Json         // 🔥 dynamic configuration
+  position     Int          @default(0)
+
+  createdAt   DateTime @default(now())
+
+  optionType  OptionType? @relation(fields: [optionTypeId], references: [id])
+  productOptions ProductOption[]
+  templateOptions TemplateOption[]
+
+  values       OptionValue[]
+}
+
+
+model OptionType {
+  id            String   @id @default(cuid())
+  key           String   @unique // text, textarea, dropdown, divider
+  label         String
+  category      String   // input, choice, layout, advanced
+  supportsValue Boolean  @default(true)
+
+  // Defines what configuration fields this type supports
+  configSchema  Json
+
+  createdAt     DateTime @default(now())
+
+  options       Option[]
+}
+
+model OptionValue {
+  id          String   @id @default(cuid())
+  optionId    String
+  label       String
+  value       String
+  colorHex    String?
+  imageUrl    String?
+  priceDelta  Float?   // optional future pricing
+  position    Int      @default(0)
+
+  option      Option @relation(fields: [optionId], references: [id], onDelete: Cascade)
+}
+
+model Template {
   id        String   @id @default(cuid())
   shop      String
   name      String
-  type      String   // "text"
-  required  Boolean  @default(false)
-
+  isActive  Boolean  @default(true)
   createdAt DateTime @default(now())
 
-  productOptions ProductOption[]
+  productTemplates ProductTemplate[]
+
+  templateOptions TemplateOption[]
 }
+
+
+model TemplateOption {
+  id         String   @id @default(cuid())
+  templateId String
+  optionId   String
+  position   Int      @default(0)
+
+  template Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  option   Option   @relation(fields: [optionId], references: [id], onDelete: Cascade)
+
+  @@unique([templateId, optionId])
+}
+
+model ProductTemplate {
+  id         String   @id @default(cuid())
+  shop       String
+  productId     String   // e.g. gid://shopify/Product/12345
+  productTitle  String?  // ⭐ For quick display in Admin UI
+  productHandle String?  // ⭐ For linking to the product page from Admin
+  templateId String
+
+  template Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+
+  @@unique([shop, productId])
+}
+
 
 model ProductOption {
   id        String   @id @default(cuid())
   shop      String
-  productId String   // Shopify Product ID
+  productId String
   optionId  String
+  position  Int      @default(0) // ⭐ add this
 
   createdAt DateTime @default(now())
 

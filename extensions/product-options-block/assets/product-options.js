@@ -444,194 +444,394 @@
 
 
 // final code
-console.log("🚀 Product Options JS loaded (stable multi-type)");
+// console.log("🚀 Product Options JS loaded (stable multi-type)");
+
+// (function () {
+//   const INIT_FLAG = "__tpo_initialized__";
+
+//   /* =========================
+//      FILE UPLOAD (PERMANENT CDN)
+//      ========================= */
+//   async function uploadFile(file) {
+//     // STEP 1: Ask proxy for staged upload
+//     const meta = new FormData();
+//     meta.append("filename", file.name);
+//     meta.append("mimeType", file.type);
+//     meta.append("size", file.size.toString());
+
+//     const res = await fetch("/apps/product-options/upload", {
+//       method: "POST",
+//       body: meta,
+//       credentials: "same-origin",
+//     });
+
+//     if (!res.ok) {
+//       const err = await res.json();
+//       throw new Error(err.error || "Staged upload failed");
+//     }
+
+//     const { uploadUrl, fields, resourceUrl } = await res.json();
+
+//     // STEP 2: Upload file bytes to Google/AWS
+//     const uploadData = new FormData();
+//     Object.entries(fields).forEach(([k, v]) =>
+//       uploadData.append(k, v)
+//     );
+//     uploadData.append("file", file);
+
+//     const uploadRes = await fetch(uploadUrl, {
+//       method: "POST",
+//       body: uploadData,
+//     });
+
+//     if (!uploadRes.ok) {
+//       throw new Error("Storage upload failed");
+//     }
+
+//     // STEP 3: Confirm upload → get permanent CDN URL
+//     const confirmRes = await fetch("/apps/product-options/confirm", {
+//       method: "POST",
+//       headers: { "Content-Type": "application/json" },
+//       credentials: "same-origin",
+//       body: JSON.stringify({
+//         resourceUrl,
+//         filename: file.name,
+//       }),
+//     });
+
+//     if (!confirmRes.ok) {
+//       const err = await confirmRes.json();
+//       throw new Error(err.error || "CDN confirmation failed");
+//     }
+
+//     const { cdnUrl } = await confirmRes.json();
+
+//     return cdnUrl; // ✅ cdn.shopify.com (permanent)
+//   }
+
+//   function initProductOptions() {
+//     if (window[INIT_FLAG]) return;
+//     window[INIT_FLAG] = true;
+
+//     const containers = document.querySelectorAll("#product-options-app");
+//     if (!containers.length) return;
+
+//     const isEditor = window.Shopify?.designMode === true;
+
+//     containers.forEach((container) => {
+//       if (container.dataset.loaded === "true") return;
+//       container.dataset.loaded = "true";
+
+//       const productId = container.dataset.productId;
+//       if (!productId) return;
+
+//       /* =========================
+//          THEME EDITOR PLACEHOLDER
+//          ========================= */
+//       if (isEditor) {
+//         container.innerHTML = `
+//           <div style="padding:12px;border:1px dashed #ccc;background:#fafafa">
+//             <strong>Product Options App</strong><br>
+//             Options appear on the live product page.
+//           </div>
+//         `;
+//         return;
+//       }
+
+//       const form = document.querySelector(
+//         'form[action="/cart/add"][data-type="add-to-cart-form"]'
+//       );
+//       if (!form) return;
+
+//       fetch(`/apps/product-options?productId=${productId}`)
+//         .then(r => r.json())
+//         .then(options => {
+//           if (!Array.isArray(options)) return;
+
+//           options.forEach(option => {
+//             const wrap = document.createElement("div");
+//             wrap.style.marginBottom = "14px";
+
+//             const label = document.createElement("label");
+//             label.textContent = option.name + (option.required ? " *" : "");
+//             label.style.display = "block";
+//             label.style.fontWeight = "600";
+//             label.style.marginBottom = "6px";
+
+//             wrap.appendChild(label);
+
+//             /* =========================
+//                TEXT / NUMBER
+//                ========================= */
+//             if (option.type === "text" || option.type === "number") {
+//               const input = document.createElement("input");
+//               input.type = option.type;
+//               input.name = `properties[${option.name}]`;
+//               input.required = option.required;
+//               input.style.width = "100%";
+//               input.style.padding = "8px";
+//               wrap.appendChild(input);
+//             }
+
+//             /* =========================
+//                FILE
+//                ========================= */
+//             if (option.type === "file") {
+//               const fileInput = document.createElement("input");
+//               fileInput.type = "file";
+
+//               const hidden = document.createElement("input");
+//               hidden.type = "hidden";
+//               hidden.name = `properties[${option.name}]`;
+
+//               const status = document.createElement("div");
+//               status.style.fontSize = "12px";
+//               status.style.marginTop = "4px";
+
+//               let uploading = false;
+
+//               fileInput.addEventListener("change", async () => {
+//                 const file = fileInput.files[0];
+//                 if (!file) return;
+
+//                 uploading = true;
+//                 status.textContent = "Uploading…";
+
+//                 try {
+//                   const cdnUrl = await uploadFile(file);
+//                   hidden.value = cdnUrl;
+//                   status.textContent = "Uploaded ✔";
+//                 } catch (e) {
+//                   console.error(e);
+//                   status.textContent = "Upload failed ❌";
+//                 } finally {
+//                   uploading = false;
+//                 }
+//               });
+
+//               // 🔒 Block cart submit if required file missing
+//               form.addEventListener("submit", (e) => {
+//                 if (uploading || (option.required && !hidden.value)) {
+//                   e.preventDefault();
+//                   alert("Please complete file upload before adding to cart.");
+//                 }
+//               });
+
+//               wrap.appendChild(fileInput);
+//               wrap.appendChild(hidden);
+//               wrap.appendChild(status);
+//             }
+
+//             const insertBefore =
+//               form.querySelector(".product-form__buttons") ||
+//               form.lastElementChild;
+
+//             form.insertBefore(wrap, insertBefore);
+//           });
+//         });
+//     });
+//   }
+
+//   document.addEventListener("DOMContentLoaded", initProductOptions);
+//   document.addEventListener("shopify:section:load", initProductOptions);
+// })();
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+// ******************************************************
+console.log("🚀 Dynamic Product Options JS loaded");
 
 (function () {
   const INIT_FLAG = "__tpo_initialized__";
 
-  /* =========================
-     FILE UPLOAD (PERMANENT CDN)
-     ========================= */
+  // --- ASYNC HELPERS (FILE UPLOAD) ---
   async function uploadFile(file) {
-    // STEP 1: Ask proxy for staged upload
     const meta = new FormData();
     meta.append("filename", file.name);
     meta.append("mimeType", file.type);
     meta.append("size", file.size.toString());
 
-    const res = await fetch("/apps/product-options/upload", {
-      method: "POST",
-      body: meta,
-      credentials: "same-origin",
-    });
-
-    if (!res.ok) {
-      const err = await res.json();
-      throw new Error(err.error || "Staged upload failed");
-    }
-
+    const res = await fetch("/apps/product-options/upload", { method: "POST", body: meta });
     const { uploadUrl, fields, resourceUrl } = await res.json();
 
-    // STEP 2: Upload file bytes to Google/AWS
     const uploadData = new FormData();
-    Object.entries(fields).forEach(([k, v]) =>
-      uploadData.append(k, v)
-    );
+    Object.entries(fields).forEach(([k, v]) => uploadData.append(k, v));
     uploadData.append("file", file);
 
-    const uploadRes = await fetch(uploadUrl, {
-      method: "POST",
-      body: uploadData,
-    });
+    await fetch(uploadUrl, { method: "POST", body: uploadData });
 
-    if (!uploadRes.ok) {
-      throw new Error("Storage upload failed");
-    }
-
-    // STEP 3: Confirm upload → get permanent CDN URL
     const confirmRes = await fetch("/apps/product-options/confirm", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      credentials: "same-origin",
-      body: JSON.stringify({
-        resourceUrl,
-        filename: file.name,
-      }),
+      body: JSON.stringify({ resourceUrl, filename: file.name }),
     });
-
-    if (!confirmRes.ok) {
-      const err = await confirmRes.json();
-      throw new Error(err.error || "CDN confirmation failed");
-    }
 
     const { cdnUrl } = await confirmRes.json();
-
-    return cdnUrl; // ✅ cdn.shopify.com (permanent)
+    return cdnUrl;
   }
 
+  // --- RENDERERS FOR EVERY DATABASE KEY ---
+  const Renderers = {
+    /* ================= INPUT CATEGORY ================= */
+    text: (opt) => `<input type="text" class="tpo-input" name="properties[${opt.name}]" placeholder="${opt.config.placeholder || ''}" ${opt.required ? 'required' : ''}>`,
+    
+    textarea: (opt) => `<textarea class="tpo-input" name="properties[${opt.name}]" rows="${opt.config.rows || 4}" placeholder="${opt.config.placeholder || ''}" ${opt.required ? 'required' : ''}></textarea>`,
+    
+    number: (opt) => `<input type="number" class="tpo-input" name="properties[${opt.name}]" min="${opt.config.min || ''}" max="${opt.config.max || ''}" step="${opt.config.step || 1}" ${opt.required ? 'required' : ''}>`,
+    
+    date: (opt) => `<input type="date" class="tpo-input" name="properties[${opt.name}]" ${opt.required ? 'required' : ''}>`,
+    
+    time: (opt) => `<input type="time" class="tpo-input" name="properties[${opt.name}]" ${opt.required ? 'required' : ''}>`,
+
+    quantity: (opt) => `<input type="number" class="tpo-input" name="properties[${opt.name}]" value="${opt.config.min || 1}" min="${opt.config.min || 1}" max="${opt.config.max || ''}">`,
+
+    /* ================= CHOICE CATEGORY ================= */
+    dropdown: (opt) => {
+      // Fetch values from the new config structure
+      const values = opt.config.values || [];
+      
+      const optionsHtml = values.map(val => 
+        `<option value="${val}">${val}</option>`
+      ).join('');
+
+      return `
+        <select class="tpo-input" name="properties[${opt.name}]" ${opt.required ? 'required' : ''}>
+          <option value="">${opt.config.placeholder || 'Select an option'}</option>
+          ${optionsHtml}
+        </select>
+      `;
+    },
+
+    radio: (opt) => {
+      return (opt.values || []).map(v => `
+        <label class="tpo-choice-label">
+          <input type="radio" name="properties[${opt.name}]" value="${v.value}" ${opt.required ? 'required' : ''}> ${v.label}
+        </label>
+      `).join('<br>');
+    },
+
+    checkbox: (opt) => {
+      return (opt.values || []).map(v => `
+        <label class="tpo-choice-label">
+          <input type="checkbox" name="properties[${opt.name}]_multi" value="${v.value}"> ${v.label}
+        </label>
+      `).join('<br>');
+    },
+
+    // NEW: Switch Renderer
+    switch: (opt) => `
+      <div class="tpo-switch-container">
+        <span class="tpo-switch-label-off">${opt.config.offLabel || 'No'}</span>
+        <label class="tpo-switch">
+          <input type="checkbox" name="properties[${opt.name}]" value="Yes">
+          <span class="tpo-slider"></span>
+        </label>
+        <span class="tpo-switch-label-on">${opt.config.onLabel || 'Yes'}</span>
+      </div>
+    `,
+
+    /* ================= ADVANCED ================= */
+    file: (opt) => `
+      <input type="file" class="tpo-file-input" data-name="${opt.name}" accept="${opt.config.allowedTypes || '*'}">
+      <input type="hidden" name="properties[${opt.name}]" class="tpo-file-hidden">
+      <div class="tpo-status"></div>
+    `,
+
+    /* ================= LAYOUT CATEGORY ================= */
+    heading: (opt) => `<h${opt.config.level || 3} class="tpo-heading">${opt.name}</h${opt.config.level || 3}>`,
+    
+    paragraph: (opt) => `<p class="tpo-paragraph">${opt.config.text || opt.name}</p>`,
+    
+    divider: () => `<hr class="tpo-divider">`,
+    
+    spacer: (opt) => `<div style="height: ${opt.config.height || 16}px;"></div>`,
+  };
+
   function initProductOptions() {
-    if (window[INIT_FLAG]) return;
+    if (window[INIT_FLAG] || window.Shopify?.designMode) return;
+
+    const container = document.querySelector("#product-options-app");
+    if (!container) return;
+
+    const productId = container.dataset.productId;
+    const form = document.querySelector('form[action="/cart/add"][data-type="add-to-cart-form"]') 
+                 || document.querySelector('form[action="/cart/add"]:not([id*="installment"])');
+
+    if (!form) return;
     window[INIT_FLAG] = true;
 
-    const containers = document.querySelectorAll("#product-options-app");
-    if (!containers.length) return;
-
-    const isEditor = window.Shopify?.designMode === true;
-
-    containers.forEach((container) => {
-      if (container.dataset.loaded === "true") return;
-      container.dataset.loaded = "true";
-
-      const productId = container.dataset.productId;
-      if (!productId) return;
-
-      /* =========================
-         THEME EDITOR PLACEHOLDER
-         ========================= */
-      if (isEditor) {
-        container.innerHTML = `
-          <div style="padding:12px;border:1px dashed #ccc;background:#fafafa">
-            <strong>Product Options App</strong><br>
-            Options appear on the live product page.
-          </div>
-        `;
-        return;
-      }
-
-      const form = document.querySelector(
-        'form[action="/cart/add"][data-type="add-to-cart-form"]'
-      );
-      if (!form) return;
-
-      fetch(`/apps/product-options?productId=${productId}`)
-        .then(r => r.json())
-        .then(options => {
-          if (!Array.isArray(options)) return;
-
-          options.forEach(option => {
-            const wrap = document.createElement("div");
-            wrap.style.marginBottom = "14px";
-
+    fetch(`/apps/product-options?productId=${productId}`)
+      .then(r => r.json())
+      .then(options => {
+        options.forEach(option => {
+          const wrap = document.createElement("div");
+          wrap.className = `tpo-field tpo-field-${option.type}`;
+          
+          // Labels (only for input/choice/advanced categories)
+          const isLayout = ["heading", "paragraph", "divider", "spacer"].includes(option.type);
+          if (!isLayout) {
             const label = document.createElement("label");
+            label.className = "tpo-label";
             label.textContent = option.name + (option.required ? " *" : "");
-            label.style.display = "block";
-            label.style.fontWeight = "600";
-            label.style.marginBottom = "6px";
-
             wrap.appendChild(label);
+          }
 
-            /* =========================
-               TEXT / NUMBER
-               ========================= */
-            if (option.type === "text" || option.type === "number") {
-              const input = document.createElement("input");
-              input.type = option.type;
-              input.name = `properties[${option.name}]`;
-              input.required = option.required;
-              input.style.width = "100%";
-              input.style.padding = "8px";
-              wrap.appendChild(input);
-            }
+          // Use the dynamic renderer - Now handles 'switch' and choice types correctly
+          const renderer = Renderers[option.type] || Renderers['text'];
+          const html = renderer(option);
+          
+          const contentWrap = document.createElement("div");
+          contentWrap.innerHTML = html;
+          wrap.appendChild(contentWrap);
 
-            /* =========================
-               FILE
-               ========================= */
-            if (option.type === "file") {
-              const fileInput = document.createElement("input");
-              fileInput.type = "file";
+          // Logic for File Uploads
+          if (option.type === "file") {
+            const fileInput = contentWrap.querySelector(".tpo-file-input");
+            const hidden = contentWrap.querySelector(".tpo-file-hidden");
+            const status = contentWrap.querySelector(".tpo-status");
 
-              const hidden = document.createElement("input");
-              hidden.type = "hidden";
-              hidden.name = `properties[${option.name}]`;
+            fileInput.addEventListener("change", async () => {
+              if (!fileInput.files[0]) return;
+              status.textContent = "Uploading...";
+              status.style.color = "#666";
+              try {
+                const url = await uploadFile(fileInput.files[0]);
+                hidden.value = url;
+                status.textContent = "Uploaded ✔";
+                status.style.color = "green";
+              } catch (e) {
+                status.textContent = "Upload failed ❌";
+                status.style.color = "red";
+              }
+            });
+          }
 
-              const status = document.createElement("div");
-              status.style.fontSize = "12px";
-              status.style.marginTop = "4px";
-
-              let uploading = false;
-
-              fileInput.addEventListener("change", async () => {
-                const file = fileInput.files[0];
-                if (!file) return;
-
-                uploading = true;
-                status.textContent = "Uploading…";
-
-                try {
-                  const cdnUrl = await uploadFile(file);
-                  hidden.value = cdnUrl;
-                  status.textContent = "Uploaded ✔";
-                } catch (e) {
-                  console.error(e);
-                  status.textContent = "Upload failed ❌";
-                } finally {
-                  uploading = false;
-                }
-              });
-
-              // 🔒 Block cart submit if required file missing
-              form.addEventListener("submit", (e) => {
-                if (uploading || (option.required && !hidden.value)) {
-                  e.preventDefault();
-                  alert("Please complete file upload before adding to cart.");
-                }
-              });
-
-              wrap.appendChild(fileInput);
-              wrap.appendChild(hidden);
-              wrap.appendChild(status);
-            }
-
-            const insertBefore =
-              form.querySelector(".product-form__buttons") ||
-              form.lastElementChild;
-
-            form.insertBefore(wrap, insertBefore);
-          });
+          const insertBefore = form.querySelector(".product-form__buttons") || form.lastElementChild;
+          form.insertBefore(wrap, insertBefore);
         });
-    });
+      });
   }
 
   document.addEventListener("DOMContentLoaded", initProductOptions);
   document.addEventListener("shopify:section:load", initProductOptions);
+  setTimeout(initProductOptions, 1200);
 })();
